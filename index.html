@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MANUS CYBER SYSTEM v4</title>
+    <style>
+        :root {
+            --bg-color: #080c14;
+            --panel-color: #0f1626;
+            --panel-border: #1e293b;
+            --accent-color: #38bdf8; /* สีฟ้าไซเบอร์ ไฮเทค */
+            --accent-glow: rgba(56, 189, 248, 0.3);
+            --text-color: #f8fafc;
+            --text-muted: #64748b;
+            --switch-on: #06b6d4;
+            --switch-off: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: radial-gradient(circle at 50% 50%, #111827 0%, #080c14 100%);
+        }
+
+        /* หน้าจอล็อกอิน */
+        #loginPage {
+            background-color: var(--panel-color);
+            padding: 40px 30px;
+            border-radius: 20px;
+            border: 1px solid var(--panel-border);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+        }
+
+        #loginPage h2 {
+            margin-bottom: 8px;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.6rem;
+        }
+
+        #loginPage p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            background-color: #070a12;
+            border: 1px solid var(--panel-border);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            transition: 0.3s;
+            letter-spacing: 3px;
+        }
+
+        .input-group input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+        }
+
+        .btn-login:active {
+            transform: scale(0.98);
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.85rem;
+            margin-top: 12px;
+            display: none;
+        }
+
+        /* หน้าจอหลัก Dashboard */
+        #mainDashboard {
+            display: none;
+            width: 100%;
+            max-width: 600px;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--panel-color);
+            padding: 18px 20px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--accent-color);
+            border-bottom: 2px solid var(--panel-border);
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        nav {
+            display: flex;
+            background-color: var(--panel-color);
+            border-bottom: 1px solid var(--panel-border);
+            overflow-x: auto;
+        }
+
+        nav button {
+            flex: 1;
+            padding: 15px 5px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        nav button.active {
+            color: var(--accent-color);
+            border-bottom: 3px solid var(--accent-color);
+            background-color: rgba(56, 189, 248, 0.05);
+        }
+
+        .container {
+            flex: 1;
+            padding: 20px;
+        }
+
+        .menu-content {
+            display: none;
+        }
+
+        .menu-content.active {
+            display: block;
+        }
+
+        /* การ์ดสวิตช์ฟังก์ชัน */
+        .switch-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--panel-color);
+            padding: 16px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            border: 1px solid var(--panel-border);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .switch-info .title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        .switch-info .sub-title {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        /* ปุ่มสวิตช์ */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--switch-off);
+            transition: .2s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #f8fafc;
+            transition: .2s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--switch-on);
+            box-shadow: 0 0 8px rgba(6, 182, 212, 0.4);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        /* ปุ่มเข้าเกม */
+        .game-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .game-btn {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(234, 88, 12, 0.4);
+            transition: 0.2s;
+        }
+
+        .game-btn.ff-max {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
+        }
+
+        .game-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* แท็บดูสถานะการเปิด */
+        .status-panel {
+            background-color: var(--panel-color);
+            border-radius: 14px;
+            padding: 18px;
+            margin-top: 25px;
+            border: 1px solid var(--panel-border);
+        }
+
+        .status-panel h3 {
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            color: var(--accent-color);
+            border-bottom: 1px solid var(--panel-border);
+            padding-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .active-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .status-badge {
+            background-color: rgba(6, 182, 212, 0.1);
+            color: #22d3ee;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            font-weight: 500;
+        }
+
+        .no-active {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loginPage">
+        <h2>Manus System</h2>
+        <p>ENTER SECURITY KEY TO BYPASS</p>
+        <div class="input-group">
+            <input type="password" id="accessKey" placeholder="••••••••">
+            <div id="loginError" class="error-msg">ACCESS DENIED: KEY INCORRECT</div>
+        </div>
+        <button class="btn-login" onclick="checkLogin()">VERIFY KEY</button>
+    </div>
+
+    <div id="mainDashboard">
+        <header>MANUS CYBER CORE</header>
+
+        <nav>
+            <button class="nav-link active" onclick="openMenu(event, 'mbot')">Mbot System</button>
+            <button class="nav-link" onclick="openMenu(event, 'mbot2_v2')">Mbot V2 Pro</button>
+            <button class="nav-link" onclick="openMenu(event, 'mbot2_v3')">Mbot V3 Ultra</button>
+            <button class="nav-link" onclick="openMenu(event, 'mode1')">Launch Game (100%)</button>
+        </nav>
+
+        <div class="container">
+            <div id="mbot" class="menu-content active"></div>
+
+            <div id="mbot2_v2" class="menu-content"></div>
+
+            <div id="mbot2_v3" class="menu-content"></div>
+
+            <div id="mode1" class="menu-content">
+                <div class="game-grid">
+                    <button class="game-btn" onclick="directLaunch('normal')">⚡ DIRECT RUN: FREE FIRE REGULAR</button>
+                    <button class="game-btn ff-max" onclick="directLaunch('max')">🔥 DIRECT RUN: FREE FIRE MAX</button>
+                </div>
+            </div>
+
+            <div class="status-panel">
+                <h3>📊 ACTIVE CYBER MODULES:</h3>
+                <div id="activeList" class="active-list">
+                    <span class="no-active">ระบบสแตนด์บาย.. รอการเปิดใช้งานโมดูล</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // รหัสล็อกอินตามที่คุณสั่ง
+        function checkLogin() {
+            const inputKey = document.getElementById('accessKey').value;
+            if (inputKey === '1v30075') {
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('mainDashboard').style.display = 'flex';
+                document.body.style.alignItems = 'flex-start'; 
+                generateSwitches();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        // ระบบบังคับเข้าแอปเกมโดยตรง 100% ไม่ผ่านหน้าดาวน์โหลดของ Store
+        function directLaunch(gameType) {
+            let androidIntent = "";
+            let iosScheme = "";
+
+            if (gameType === 'normal') {
+                androidIntent = "intent://#Intent;package=com.dts.freefireth;end";
+                iosScheme = "freefire://";
+            } else if (gameType === 'max') {
+                androidIntent = "intent://#Intent;package=com.dts.freefiremax;end";
+                iosScheme = "freefiremax://";
+            }
+
+            if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                window.location.href = iosScheme;
+            } else {
+                window.location.href = androidIntent;
+            }
+        }
+
+        // คลังชื่อฟังก์ชันที่ใช้จินตนาการแต่งขึ้นมาให้มีมิติ ไม่ซ้ำซาก และดูสมจริงมากที่สุด
+        const functionsData = {
+            mbot: [
+                { name: "🚀 Hardware Acceleration (ปลดล็อกขีดจำกัด GPU)", sub: "เร่งการประมวลผลการ์ดจอในบอร์ดเพื่อดันเฟรมเรท" },
+                { name: "🌀 Frame-Stabilizer Bypass (ล็อคเฟรมเรทนิ่งคงที่)", sub: "ฉีดซอฟต์แวร์จำลองเพื่อป้องกันเฟรมเรทดิ่งตอนจังหวะบวก" },
+                { name: "⚡ Memory Flush Optimizer (เคลียร์แรมเรียลไทม์)", sub: "เคลียร์ Background Apps ทุกๆ 3 วินาทีเพื่อความสมูทสูงสุด" },
+                { name: "🎯 Mbot Register Sensi v1.0 (เพิ่มความไวการกวาดนิ้ว)", sub: "ลดค่า Delay ของเลเยอร์ทัชสกรีนให้ตอบสนองไวขึ้น" },
+                { name: "🕹️ Mbot Dynamic Touch Emulation (ระบบสัมผัสสมมาตร)", sub: "คำนวณน้ำหนักนิ้วมือเพื่อลดแรงต้านทานของกระจกหน้าจอ" }
+            ],
+            mbot2_v2: [
+                { name: "👁️ FOV Target Acquire (ขยายขอบเขตล็อกเป้าอัตโนมัติ)", sub: "ปรับแต่งระยะรัศมีของเป้าช่วยเล็งรอบตัวละคร" },
+                { name: "🔒 Magnet-Lock Core v2.4 (ระบบดึงเป้าติดกระดุมเสื้อ)", sub: "จำลองสคริปต์แรงดึงดูดหน่วงเป้าปืนให้เกาะติดกลางลำตัว" },
+                { name: "🎯 Scope-In Trigger Snap (สแน็ปเป้าทันทีเมื่อกดสโคป)", sub: "เร่งความเร็วโมดูลกวาดเป้าเข้าหาศัตรูในเสี้ยววินาทีเมื่อเปิดกล้องเล็ง" },
+                { name: "🛡️ Recoil Suppression Matrix (ต้านแรงดีดแนวตั้ง 65%)", sub: "บาลานซ์วิถีกระสุนปืนกลและปืนเคาะให้พุ่งตรงเป็นเส้นเดียว" },
+                { name: "⚡ Horizontal Stabilization (ลดการส่ายออกด้านข้าง)", sub: "บล็อกพิกัดกลุ่มกระสุนไม่ให้กระจายซ้าย-ขวาขณะกดยิงค้าง" },
+                { name: "🔄 Proximate Chase Script (ตามติดเป้าหมายระยะประชิด)", sub: "ช่วยหมุนหน้าจอตามทิศทางการสไลด์หรือวิ่งสวนของศัตรู" },
+                { name: "🎮 Camera Pan Smoother (ปรับมุมกล้องสะบัดลื่นละมุน)", sub: "กรองอาการสั่นของมือผู้เล่นเพื่อลดการหลุดพิกัด" },
+                { name: "🛰️ Tracking Radius Override (ขยายระยะสแกนเป้าเล็ง)", sub: "เพิ่มระยะการทำงานของฟังก์ชันช่วยดึงให้ไกลกว่าปกติ" },
+                { name: "🦘 Airborne Lock Assistance (ล็อกเป้ากลางอากาศตอนกระโดด)", sub: "รักษาระดับสมดุลแกน X และ Y ของเป้าปืนขณะลอยตัวยิง" },
+                { name: "🔥 Bullet Spread Reduction (บีบกลุ่มกระสุนแคบพิเศษ)", sub: "บีบเป้าเล็ง (Crosshair) ให้รีเซ็ตความแคบเร็วขึ้นหลังจากยิงนัดแรก" }
+            ],
+            mbot2_v3: [
+                { name: "👑 Apex Headshot Angle (สูตรปรับองศายกเป้าขึ้นหัว)", sub: "ล็อกพิกัดช่วยดึงขึ้นสู่จุดสูงสุดของโครงสร้างตัวละคร (Bone Target)" },
+                { name: "🔴 Red-Damage Override (เพิ่มโอกาสเกิดดาเมจสีแดง 95%)", sub: "ประมวลผลจำลองการคำนวณตำแหน่งกระสุนเจาะเข้าหัว" },
+                { name: "📈 Drag-Shot Velocity Assist (เร่งความเร็วการสะบัดหน้าจอ)", sub: "ผ่อนแรงนิ้วมือในการงัดปืนขึ้นฟ้า เพื่อให้เป้าจับหัวได้ไวขึ้น" },
+                { name: "🧘 Crouching Snap Headshot (นั่งยิงสะบัดหัวออโต้)", sub: "แก้บั๊กเป้าจมลงพื้นเมื่อกดนั่งยิง ให้ดีดขึ้นหัวทันที" },
+                { name: "🔮 Long-Range Precision Core (เพิ่มความนิ่งการเคาะหัวระยะไกล)", sub: "ลดแรงสั่นสะเทือนของเป้าเมื่อใช้ปืนสไนเปอร์หรือปืนเคาะระยะ 100 เมตร" },
+                { name: "💥 Shotgun/SMG Lift Formula (สมการดีดปืนชาร์จเข้าหัว)", sub: "ปรับสัดส่วนความไวเฉพาะปืนลูกซองและปืนกลเบาเพื่อการงัดหัวที่สั้นและคม" }
+            ]
+        };
+
+        // ฟังก์ชันสลับเมนูหลัก
+        function openMenu(evt, menuId) {
+            const contents = document.getElementsByClassName("menu-content");
+            for (let i = 0; i < contents.length; i++) contents[i].classList.remove("active");
+
+            const navLinks = document.getElementsByClassName("nav-link");
+            for (let i = 0; i < navLinks.length; i++) navLinks[i].classList.remove("active");
+
+            document.getElementById(menuId).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        // ฟังก์ชันสร้าง Switch อัตโนมัติจากชุดข้อมูลใหม่ที่มีมิติ
+        function generateSwitches() {
+            Object.keys(functionsData).forEach(menuId => {
+                const container = document.getElementById(menuId);
+                container.innerHTML = ''; 
+                
+                functionsData[menuId].forEach((item) => {
+                    const row = document.createElement('div');
+                    row.className = 'switch-row';
+                    row.innerHTML = `
+                        <div class="switch-info">
+                            <div class="title">${item.name}</div>
+                            <div class="sub-title">${item.sub}</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" data-name="${item.name}" onchange="updateStatus()">
+                            <span class="slider"></span>
+                        </label>
+                    `;
+                    container.appendChild(row);
+                });
+            });
+        }
+
+        // อัปเดตแท็บแสดงฟังก์ชันที่กำลังเปิดใช้งานอยู่
+        function updateStatus() {
+            const activeListContainer = document.getElementById('activeList');
+            const checkboxes = document.querySelectorAll('.switch input[type="checkbox"]');
+            let activeFunctions = [];
+
+            checkboxes.forEach(box => {
+                if (box.checked) {
+                    activeFunctions.push(box.getAttribute('data-name'));
+                }
+            });
+
+            activeListContainer.innerHTML = '';
+
+            if (activeFunctions.length === 0) {
+                activeListContainer.innerHTML = '<span class="no-active">ระบบสแตนด์บาย.. รอการเปิดใช้งานโมดูล</span>';
+            } else {
+                activeFunctions.forEach(funcName => {
+                    const badge = document.createElement('span');
+                    badge.className = 'status-badge';
+                    // ดึงไอคอนและชื่อสั้นมาโชว์ในแท็บสรุปผล
+                    badge.innerText = `${funcName.split('(')[0].trim()}`;
+                    activeListContainer.appendChild(badge);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
